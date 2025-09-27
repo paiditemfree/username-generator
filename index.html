@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Username Generator</title>
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --primary-hover: #0056b3;
+            --secondary-color: #28a745;
+            --secondary-hover: #1e7e34;
+            --background-start: #f5f7fa;
+            --background-end: #c3cfe2;
+            --container-bg: #ffffff;
+            --text-color: #333;
+            --label-color: #555;
+            --input-bg: #f0f0f0;
+            --border-color: #ddd;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+        }
+
+        /* Changes for Full Screen */
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(to right top, var(--background-start), var(--background-end));
+            color: var(--text-color);
+            box-sizing: border-box;
+        }
+
+        .container {
+            background-color: var(--container-bg);
+            padding: 30px 40px;
+            width: 100%;
+            min-height: 100vh; /* Make container take full viewport height */
+            box-sizing: border-box; /* Important for full screen layout */
+            /* Removed properties not needed for full screen */
+            /* max-width, border-radius, box-shadow, border */
+        }
+
+        h1 {
+            text-align: center;
+            color: #111;
+            margin-top: 0; /* Adjust margin for top alignment */
+            margin-bottom: 30px;
+            font-size: 2.2rem;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 18px;
+            margin-bottom: 25px;
+            max-width: 800px; /* Limit width of controls for better readability */
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 12px;
+            background-color: var(--input-bg);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        label {
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            color: var(--label-color);
+            font-weight: 500;
+        }
+        
+        .checkbox-group label {
+            margin-bottom: 0;
+            cursor: pointer;
+            font-weight: normal;
+        }
+        
+        textarea,
+        input[type="number"] {
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            color: var(--text-color);
+            font-size: 1rem;
+            width: 100%;
+            box-sizing: border-box;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        textarea {
+           resize: vertical;
+           min-height: 80px;
+        }
+
+        textarea:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(0, 123, 255, 0.15);
+        }
+        
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--primary-color);
+        }
+        
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+            max-width: 800px; /* Limit width of controls for better readability */
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        button {
+            padding: 14px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s, box-shadow 0.3s;
+            color: white;
+        }
+
+        #generateBtn {
+            background-color: var(--primary-color);
+        }
+
+        #generateBtn:hover {
+            background-color: var(--primary-hover);
+            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.2);
+        }
+
+        #copyAllBtn {
+            background-color: var(--secondary-color);
+        }
+
+        #copyAllBtn:hover {
+            background-color: var(--secondary-hover);
+             box-shadow: 0 4px 15px rgba(40, 167, 69, 0.2);
+        }
+        
+        button:active {
+            transform: scale(0.97);
+        }
+
+        #results {
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            min-height: 120px;
+            padding: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-content: flex-start;
+            max-width: 800px; /* Limit width of controls for better readability */
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .username-item {
+            background-color: #e0e0e0;
+            color: var(--text-color);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s, transform 0.2s;
+            user-select: none;
+        }
+
+        .username-item:hover {
+            background-color: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .actions {
+                grid-template-columns: 1fr;
+            }
+             .container {
+                padding: 20px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Username Generator</h1>
+
+        <div class="controls">
+            <div class="input-group">
+                <label for="names">Enter Names (optional)</label>
+                <textarea id="names" rows="4" placeholder="e.g., Arman Majumder Ilias Munshi"></textarea>
+            </div>
+            
+            <div class="checkbox-group">
+                <input type="checkbox" id="includeLastName" checked>
+                <label for="includeLastName">Include Last Name</label>
+            </div>
+
+            <div class="input-group">
+                <label for="length">Username Length (optional)</label>
+                <input type="number" id="length" min="1" placeholder="e.g., 12">
+            </div>
+
+            <div class="input-group">
+                <label for="quantity">Quantity</label>
+                <input type="number" id="quantity" value="10" min="1">
+            </div>
+        </div>
+
+        <div class="actions">
+            <button id="generateBtn">Generate</button>
+            <button id="copyAllBtn">Copy All</button>
+        </div>
+
+        <div id="results"></div>
+    </div>
+
+    <script>
+        const namesInput = document.getElementById('names');
+        const includeLastNameCheckbox = document.getElementById('includeLastName');
+        const lengthInput = document.getElementById('length');
+        const quantityInput = document.getElementById('quantity');
+        const generateBtn = document.getElementById('generateBtn');
+        const copyAllBtn = document.getElementById('copyAllBtn');
+        const resultsContainer = document.getElementById('results');
+
+        const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+        const numChars = '0123456789';
+
+        function createSingleUsername(baseName, targetLength) {
+            // If no length is specified, just append random numbers
+            if (!targetLength) {
+                let padding = '';
+                padding += numChars.charAt(Math.floor(Math.random() * numChars.length));
+                padding += numChars.charAt(Math.floor(Math.random() * numChars.length));
+                return baseName + padding;
+            }
+
+            // If length is specified, enforce it
+            if (baseName.length > targetLength) {
+                return baseName.substring(0, targetLength);
+            }
+
+            let remainingLength = targetLength - baseName.length;
+            let padding = '';
+            for (let i = 0; i < remainingLength; i++) {
+                padding += numChars.charAt(Math.floor(Math.random() * numChars.length));
+            }
+            return baseName + padding;
+        }
+
+        function generateUsernames() {
+            resultsContainer.innerHTML = '';
+            
+            const isLastNameIncluded = includeLastNameCheckbox.checked;
+            const namesString = namesInput.value.trim();
+            const targetLength = lengthInput.value ? parseInt(lengthInput.value, 10) : null;
+            const requestedQuantity = parseInt(quantityInput.value, 10) || 1;
+            const words = namesString ? namesString.split(/\s+/) : [];
+
+            // Case 1: No names provided, generate fully random usernames
+            if (words.length === 0) {
+                const len = targetLength || 12; // Use default length if not specified
+                for (let i = 0; i < requestedQuantity; i++) {
+                    let randomUser = '';
+                    for (let j = 0; j < len; j++) {
+                        randomUser += chars.charAt(Math.floor(Math.random() * chars.length));
+                    }
+                    displayUsername(randomUser); // Already lowercase from `chars`
+                }
+                return;
+            }
+
+            // Case 2: Names are provided
+            const namePairs = [];
+            for (let i = 0; i < words.length; i += 2) {
+                namePairs.push({
+                    firstName: words[i],
+                    lastName: words[i + 1] || ''
+                });
+            }
+
+            let usernamesPerName = 1;
+            if (requestedQuantity > namePairs.length) {
+                usernamesPerName = Math.ceil(requestedQuantity / namePairs.length);
+            }
+            
+            let generatedCount = 0;
+            namePairs.forEach(pair => {
+                for (let i = 0; i < usernamesPerName; i++) {
+                    if (generatedCount >= requestedQuantity) break;
+                    
+                    let baseName = pair.firstName;
+                    if (isLastNameIncluded && pair.lastName) {
+                        baseName += pair.lastName;
+                    }
+                    
+                    const finalUsername = createSingleUsername(baseName, targetLength);
+                    displayUsername(finalUsername.toLowerCase());
+                    generatedCount++;
+                }
+            });
+        }
+        
+        function displayUsername(username) {
+            const userElement = document.createElement('div');
+            userElement.classList.add('username-item');
+            userElement.textContent = username;
+            resultsContainer.appendChild(userElement);
+        }
+
+        function copyAllUsernames() {
+            const usernameElements = resultsContainer.querySelectorAll('.username-item');
+            if (usernameElements.length === 0) return;
+            const usernames = Array.from(usernameElements).map(el => el.textContent);
+            const textToCopy = usernames.join('\n');
+            navigator.clipboard.writeText(textToCopy).catch(err => console.error('Failed to copy usernames: ', err));
+        }
+        
+        resultsContainer.addEventListener('click', function(event) {
+            if (event.target.classList.contains('username-item')) {
+                const textToCopy = event.target.textContent;
+                navigator.clipboard.writeText(textToCopy).catch(err => console.error('Failed to copy username: ', err));
+            }
+        });
+
+        generateBtn.addEventListener('click', generateUsernames);
+        copyAllBtn.addEventListener('click', copyAllUsernames);
+
+        // Generate some default usernames on load
+        generateUsernames();
+
+    </script>
+
+</body>
+</html>
